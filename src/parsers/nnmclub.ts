@@ -11,19 +11,25 @@ export async function searchNnmClub(query: string): Promise<TorrentResult[]> {
   const { data } = await axios.get(url, { headers: { 'User-Agent': UA, 'Cookie': cookies }, timeout: 20000 })
   const $ = cheerio.load(data)
   const results: TorrentResult[] = []
-  $('table#tor-tbl tr, table tr').each((_, el) => {
-    const $el = $(el)
-    const titleLink = $el.find('a.topictitle').first()
+  $('a.topictitle').each((_, el) => {
+    const titleLink = $(el)
     const title = titleLink.text().trim()
     if (!title) return
+    const row = titleLink.closest('tr')
     const href = titleLink.attr('href') || ''
     const pageUrl = href.startsWith('http') ? href : `https://nnmclub.to/forum/${href.replace(/^\.\//, '')}`
-    const idMatch = href.match(/t=(\d+)/)
-    const torrentUrl = idMatch ? `https://nnmclub.to/forum/download.php?id=${idMatch[1]}` : ''
-    const size = ''
-    const seeds = 0
-    const peers = 0
-    const date = ''
+    const idMatch = href.match(/t=(\d+)/) || row.find('a[href*="download.php"]').attr('href')?.match(/id=(\d+)/)
+    const dlHref = row.find('a[href*="download.php"]').attr('href') || ''
+    const dlId = dlHref.match(/id=(\d+)/)?.[1] || (idMatch ? idMatch[1] : '')
+    const torrentUrl = dlId ? `https://nnmclub.to/forum/download.php?id=${dlId}` : ''
+    let size = ''
+    row.find('td').each((_, td) => {
+      const txt = $(td).text().trim()
+      if (/\d+(\.\d+)?\s*(GB|MB|KB)/i.test(txt)) size = txt.replace(/\s+/g, ' ').trim()
+    })
+    const seeds = parseInt(row.find('.seedmed, .seed, td[title="Seeders"]').text().trim(), 10) || 0
+    const peers = parseInt(row.find('.leechmed, .leech, td[title="Leechers"]').text().trim(), 10) || 0
+    const date = row.find('td').last().text().replace(/\s+/g, ' ').trim()
     results.push({ tracker: 'NNM-Club', title, size, seeds, peers, date, pageUrl, torrentUrl })
   })
   return results
