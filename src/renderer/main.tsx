@@ -178,7 +178,7 @@ function App() {
                 <td style={{ padding: 12 }}>{r.date || '—'}</td>
                 <td style={{ padding: 12 }}>
                   {r.pageUrl && <button onClick={() => API?.openBrowser(r.pageUrl)} style={{ background: 'none', border: 'none', color: '#4a9eff', cursor: 'pointer', padding: 0, marginRight: 8 }}>Страница</button>}
-                  {r.torrentUrl && r.tracker !== 'NNM-Club' && <button onClick={() => API?.download(r.torrentUrl, r.tracker === 'NNM-Club' ? 'nnmclub' : '')} style={{ background: 'none', border: 'none', color: '#4a9eff', cursor: 'pointer', padding: 0 }}>Торрент</button>}
+                   {r.torrentUrl && <button onClick={() => API?.download(r.torrentUrl, r.tracker === 'NNM-Club' ? 'nnmclub' : '')} style={{ background: 'none', border: 'none', color: '#4a9eff', cursor: 'pointer', padding: 0 }}>Торрент</button>}
                 </td>
               </tr>
             ))}
