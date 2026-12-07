@@ -37,7 +37,6 @@ function createSettingsWindow() {
     }
   })
   settingsWindow.loadFile(path.join(__dirname, '../renderer/settings.html'))
-  settingsWindow.on('move', () => { settingsFollows = false })
   settingsWindow.on('close', () => {
     try { fs.writeFileSync(path.join(app.getPath('userData'), 'settings-bounds.json'), JSON.stringify(settingsWindow!.getBounds())) } catch {}
   })
@@ -65,7 +64,7 @@ function createWindow() {
   mainWindow = win
   lastMainBounds = win.getBounds()
   win.on('move', () => {
-    if (!settingsFollows || !settingsWindow || settingsWindow.isDestroyed()) { lastMainBounds = win.getBounds(); return }
+    if (!settingsWindow || settingsWindow.isDestroyed()) { lastMainBounds = win.getBounds(); return }
     const nb = win.getBounds()
     if (lastMainBounds) {
       const dx = nb.x - lastMainBounds.x
