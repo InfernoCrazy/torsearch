@@ -83,12 +83,14 @@ function createWindow() {
     win.loadFile(path.join(__dirname, '../renderer/index.html'))
   }
   win.on('close', () => {
+    if (settingsWindow && !settingsWindow.isDestroyed()) settingsWindow.close()
     fs.writeFileSync(boundsFile, JSON.stringify(win.getBounds()))
   })
   return win
 }
 
 app.commandLine.appendSwitch('disable-blink-features', 'AutomationControlled')
+app.commandLine.appendSwitch('disable-features', 'IsolateOrigins,site-per-process')
 const gotLock = app.requestSingleInstanceLock()
 if (!gotLock) {
   app.quit()
