@@ -13,14 +13,21 @@ process.on('uncaughtException', (err) => {
 })
 
 let settingsWindow: BrowserWindow | null = null
+let mainWindow: BrowserWindow | null = null
+let settingsFollows = true
+let lastMainBounds: Electron.Rectangle | null = null
 function createSettingsWindow() {
   if (settingsWindow && !settingsWindow.isDestroyed()) {
     settingsWindow.focus()
     return settingsWindow
   }
+  let bounds: any = {}
+  try { bounds = JSON.parse(fs.readFileSync(path.join(app.getPath('userData'), 'settings-bounds.json'), 'utf8')) } catch {}
   settingsWindow = new BrowserWindow({
     width: 460,
     height: 664,
+    x: bounds.x,
+    y: bounds.y,
     resizable: false,
     maximizable: false,
     minimizable: false,
@@ -30,7 +37,11 @@ function createSettingsWindow() {
     }
   })
   settingsWindow.loadFile(path.join(__dirname, '../renderer/settings.html'))
-  settingsWindow.on('closed', () => { settingsWindow = null })
+  settingsWindow.on('move', () => { settingsFollows = false })
+  settingsWindow.on('close', () => {
+    try { fs.writeFileSync(path.join(app.getPath('userData'), 'settings-bounds.json'), JSON.stringify(settingsWindow!.getBounds())) } catch {}
+  })
+  settingsWindow.on('closed', () => { settingsWindow = null; settingsFollows = true })
   return settingsWindow
 }
 
@@ -50,6 +61,21 @@ function createWindow() {
       nodeIntegration: true,
       contextIsolation: false
     }
+  })
+  mainWindow = win
+  lastMainBounds = win.getBounds()
+  win.on('move', () => {
+    if (!settingsFollows || !settingsWindow || settingsWindow.isDestroyed()) { lastMainBounds = win.getBounds(); return }
+    const nb = win.getBounds()
+    if (lastMainBounds) {
+      const dx = nb.x - lastMainBounds.x
+      const dy = nb.y - lastMainBounds.y
+      if (dx || dy) {
+        const sb = settingsWindow.getBounds()
+        settingsWindow.setBounds({ x: sb.x + dx, y: sb.y + dy, width: sb.width, height: sb.height })
+      }
+    }
+    lastMainBounds = nb
   })
   require('fs').appendFileSync('F:\\!Test AI\\Torsearch\\launch.log', 'BrowserWindow created\n')
   if (process.env.ELECTRON_RENDERER_URL) {
