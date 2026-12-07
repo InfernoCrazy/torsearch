@@ -88,7 +88,7 @@ function createWindow() {
   return win
 }
 
-const gotLock = app.requestSingleInstanceLock()
+app.commandLine.appendSwitch('disable-blink-features', 'AutomationControlled')
 if (!gotLock) {
   app.quit()
   process.exit(0)
