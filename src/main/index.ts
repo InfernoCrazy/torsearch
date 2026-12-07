@@ -137,7 +137,7 @@ app.whenReady().then(() => {
     return results
   })
   ipcMain.handle('download-torrent', async (_e, url: string, tracker: string) => {
-    if (tracker === 'nnmclub') {
+    if (tracker === 'nnmclub' || tracker === 'tapochek') {
       const cookies = getCookies('nnmclub')
       const axios = require('axios')
       const fs = require('fs')
