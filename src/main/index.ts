@@ -26,7 +26,7 @@ function createSettingsWindow() {
   try { bounds = JSON.parse(fs.readFileSync(path.join(app.getPath('userData'), 'settings-bounds.json'), 'utf8')) } catch {}
   settingsWindow = new BrowserWindow({
     width: 460,
-    height: 664,
+    height: 600,
     x: bounds.x,
     y: bounds.y,
     resizable: false,
