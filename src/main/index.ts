@@ -1,0 +1,176 @@
+import { app, BrowserWindow, ipcMain, shell } from 'electron'
+import path from 'path'
+import fs from 'fs'
+import axios from 'axios'
+const { getCookies, setCookies } = require('./auth.cjs')
+import { searchRutor } from '../parsers/rutor'
+import { searchNnmClub } from '../parsers/nnmclub'
+import { searchRuTracker } from '../parsers/rutracker'
+import { searchLostFilm } from '../parsers/lostfilm'
+
+process.on('uncaughtException', (err) => {
+  require('fs').appendFileSync('F:\\!Test AI\\Torsearch\\launch.log', `uncaughtException: ${err}\n`)
+})
+
+let settingsWindow: BrowserWindow | null = null
+function createSettingsWindow() {
+  if (settingsWindow && !settingsWindow.isDestroyed()) {
+    settingsWindow.focus()
+    return settingsWindow
+  }
+  settingsWindow = new BrowserWindow({
+    width: 500,
+    height: 600,
+    webPreferences: {
+      nodeIntegration: true,
+      contextIsolation: false
+    }
+  })
+  settingsWindow.loadFile(path.join(__dirname, '../renderer/settings.html'))
+  settingsWindow.on('closed', () => { settingsWindow = null })
+  return settingsWindow
+}
+
+function createWindow() {
+  const fs = require('fs')
+  fs.appendFileSync('F:\\!Test AI\\Torsearch\\launch.log', 'createWindow\n')
+  const path = require('path')
+  const boundsFile = path.join(app.getPath('userData'), 'bounds.json')
+  let bounds = { width: 1100, height: 700 }
+  try { bounds = JSON.parse(fs.readFileSync(boundsFile, 'utf8')) } catch {}
+  const win = new BrowserWindow({
+    width: bounds.width,
+    height: bounds.height,
+    x: bounds.x,
+    y: bounds.y,
+    webPreferences: {
+      nodeIntegration: true,
+      contextIsolation: false
+    }
+  })
+  require('fs').appendFileSync('F:\\!Test AI\\Torsearch\\launch.log', 'BrowserWindow created\n')
+  if (process.env.ELECTRON_RENDERER_URL) {
+    win.loadURL(process.env.ELECTRON_RENDERER_URL)
+  } else {
+    win.loadFile(path.join(__dirname, '../renderer/index.html'))
+  }
+  win.on('close', () => {
+    fs.writeFileSync(boundsFile, JSON.stringify(win.getBounds()))
+  })
+  return win
+}
+
+app.whenReady().then(() => {
+  const fs = require('fs')
+  fs.appendFileSync('F:\\!Test AI\\Torsearch\\launch.log', 'whenReady\n')
+  createWindow()
+  require('fs').appendFileSync('F:\\!Test AI\\Torsearch\\launch.log', 'window created\n')
+  ipcMain.handle('search', async (e, query: string) => {
+    const fs = require('fs')
+    fs.appendFileSync('F:\\!Test AI\\Torsearch\\search.log', `query: ${query}\n`)
+    const trackers = [searchRutor, searchNnmClub, searchRuTracker, searchLostFilm]
+    const total = trackers.length
+    let done = 0
+    const results = []
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+    for (const fn of trackers) {
+      const fs = require('fs')
+      fs.appendFileSync('F:\\!Test AI\\Torsearch\\search.log', `calling ${fn.name}\n`)
+      try {
+        const r = await fn(query)
+        const fs = require('fs')
+        fs.appendFileSync('F:\\!Test AI\\Torsearch\\search.log', `${fn.name}: ${r.length}\n`)
+        const filtered = r.filter(item => {
+          const title = item.title.toLowerCase()
+          return words.every(w => title.includes(w))
+        })
+        results.push(...filtered)
+      } catch (err) {
+        const fs = require('fs')
+        fs.appendFileSync('F:\\!Test AI\\Torsearch\\errors.log', `${fn.name}: ${err}\n`)
+      }
+      done++
+      e.sender.send('search-progress', { done, total })
+    }
+    return results
+  })
+  ipcMain.handle('download-torrent', async (_e, url: string, tracker: string) => {
+    if (tracker === 'nnmclub') {
+      const cookies = getCookies('nnmclub')
+      const axios = require('axios')
+      const fs = require('fs')
+      const path = require('path')
+      const os = require('os')
+      const resp = await axios.post(url, null, { headers: { 'User-Agent': 'Mozilla/5.0', 'Cookie': cookies, 'Referer': 'https://nnmclub.to/forum/' }, responseType: 'arraybuffer' })
+      const buf = Buffer.from(resp.data)
+      if (buf.length < 10 || buf[0] !== 0x64) { // 'd'
+        await shell.openExternal(url)
+        return url
+      }
+      const fileName = `torsearch_${Date.now()}.torrent`
+      const filePath = path.join(os.homedir(), 'Downloads', fileName)
+      fs.writeFileSync(filePath, buf)
+      shell.openPath(filePath)
+      return filePath
+    }
+    await shell.openExternal(url)
+    return url
+  })
+  ipcMain.handle('check-tracker', async (_e, tracker: string) => {
+    const fs = require('fs')
+    fs.appendFileSync('F:\\!Test AI\\Torsearch\\diag.log', `check ${tracker}\n`)
+    const urls: Record<string, string> = {
+      Rutor: 'https://rutor.info/',
+      'NNM-Club': 'https://nnmclub.to/forum/',
+      RuTracker: 'https://rutracker.org/forum/',
+      LostFilm: 'https://www.lostfilm.tv/'
+    }
+    const url = urls[tracker]
+    if (!url) return 'red'
+    try {
+      const resp = await axios.get(url, { timeout: 5000, validateStatus: () => true })
+      if (resp.status >= 200 && resp.status < 400) return 'green'
+      if (resp.status >= 400 && resp.status < 500) return 'yellow'
+      return 'red'
+    } catch {
+      return 'red'
+    }
+  })
+  ipcMain.handle('open-browser', (_e, url: string) => {
+    const { exec } = require('child_process')
+    exec(`start chrome "${url}"`)
+    return url
+  })
+  ipcMain.handle('open-settings', () => {
+    createSettingsWindow()
+    return true
+  })
+  ipcMain.handle('login-tracker', async (_e, tracker: string) => {
+    const urls = { nnmclub: 'https://nnmclub.to/forum/login.php', rutracker: 'https://rutracker.org/forum/login.php' }
+    const url = urls[tracker]
+    if (!url) return false
+    const loginWin = new BrowserWindow({ width: 800, height: 600 })
+    loginWin.loadURL(url)
+    return new Promise((resolve) => {
+      loginWin.on('closed', () => resolve(false))
+      loginWin.webContents.on('did-navigate', (_e, newUrl) => {
+        if (newUrl.includes('index.php') || newUrl.includes('tracker.php')) {
+          loginWin.webContents.session.cookies.get({}).then(cookies => {
+            const cookieStr = cookies.map(c => `${c.name}=${c.value}`).join('; ')
+            setCookies(tracker, cookieStr)
+            loginWin.close()
+            resolve(true)
+          })
+        }
+      })
+    })
+  })
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) createWindow()
+  })
+})
+
+app.on('window-all-closed', () => {
+  require('fs').appendFileSync('F:\\!Test AI\\Torsearch\\launch.log', 'window-all-closed\n')
+  if (process.platform !== 'darwin') app.quit()
+})

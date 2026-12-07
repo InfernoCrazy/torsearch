@@ -1,0 +1,10 @@
+node_modules/
+out/
+*.log
+*.html
+test_*.cjs
+diag.log
+errors.log
+launch.log
+renderer.log
+search.log
