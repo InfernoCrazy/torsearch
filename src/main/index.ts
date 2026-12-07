@@ -63,6 +63,16 @@ function createWindow() {
   return win
 }
 
+const gotLock = app.requestSingleInstanceLock()
+if (!gotLock) {
+  app.quit()
+  process.exit(0)
+}
+app.on('second-instance', () => {
+  const wins = BrowserWindow.getAllWindows()
+  if (wins.length) { wins[0].focus() }
+})
+
 app.whenReady().then(() => {
   const fs = require('fs')
   fs.appendFileSync('F:\\!Test AI\\Torsearch\\launch.log', 'whenReady\n')
