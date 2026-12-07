@@ -75,15 +75,15 @@ function Settings() {
 
       {section('Звук', (
         <>
-          <div style={{ textAlign: 'center', marginBottom: 8, fontWeight: 600 }}>{volume}%</div>
-          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>
-            <input type="range" min={0} max={100} value={volume} onChange={e => setVolume(Number(e.target.value))} style={{ width: 220 }} />
+          <div style={{ textAlign: 'center', marginBottom: 4, fontWeight: 600, fontSize: 13 }}>{volume}%</div>
+          <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 6 }}>
+            <input type="range" min={0} max={100} value={volume} onChange={e => setVolume(Number(e.target.value))} style={{ width: 180 }} />
           </div>
           <div style={{ display: 'flex', justifyContent: 'center' }}>
-            <button onClick={playSound} style={{ padding: '6px 16px', borderRadius: 8, cursor: 'pointer', background: isDark ? '#2a2f3a' : '#e0e4ea', border: `1px solid ${border}`, color: text }}>Тест сигнала</button>
+            <button onClick={playSound} style={{ padding: '4px 12px', borderRadius: 6, cursor: 'pointer', background: isDark ? '#2a2f3a' : '#e0e4ea', border: `1px solid ${border}`, color: text, fontSize: 13 }}>Тест</button>
           </div>
         </>
-      ))}
+      ), 10)}
 
       {section('Авторизация', (
         <>
