@@ -34,8 +34,8 @@ function Settings() {
     }
   }
 
-  const section = (title: string, children: React.ReactNode) => (
-    <div style={{ marginBottom: 20, padding: 16, background: card, borderRadius: 12, border: `1px solid ${border}` }}>
+  const section = (title: string, children: React.ReactNode, mb = 20) => (
+    <div style={{ marginBottom: mb, padding: 16, background: card, borderRadius: 12, border: `1px solid ${border}` }}>
       <h3 style={{ marginTop: 0, marginBottom: 12, fontSize: 15 }}>{title}</h3>
       {children}
     </div>
@@ -75,11 +75,13 @@ function Settings() {
 
       {section('Звук', (
         <>
-          <div style={{ marginBottom: 10 }}>
-            <label>Громкость: {volume}%</label>
+          <div style={{ textAlign: 'center', marginBottom: 6 }}>{volume}%</div>
+          <div style={{ display: 'flex', justifyContent: 'center' }}>
             <input type="range" min={0} max={100} value={volume} onChange={e => setVolume(Number(e.target.value))} style={{ width: 200 }} />
           </div>
-          <button onClick={playSound}>Тест сигнала</button>
+          <div style={{ marginTop: 10 }}>
+            <button onClick={playSound}>Тест сигнала</button>
+          </div>
         </>
       ))}
 
@@ -91,7 +93,7 @@ function Settings() {
           </select>
           <button onClick={() => api?.invoke('login-tracker', authTracker)}>Войти</button>
         </>
-      ))}
+      ), 0)}
     </div>
   )
 }

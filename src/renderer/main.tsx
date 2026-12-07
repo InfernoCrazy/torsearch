@@ -99,7 +99,6 @@ function App() {
             {t}
           </span>
         ))}
-        <button onClick={() => API?.invoke('open-settings')} style={{ padding: '6px 12px', borderRadius: 6, cursor: 'pointer', background: card, border: `1px solid ${border}`, color: text }}>Настройка</button>
       </div>
       {checking && (
         <div style={{ marginBottom: 12 }}>
@@ -110,6 +109,7 @@ function App() {
       )}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <h1 style={{ margin: 0, fontSize: 24, fontWeight: 600 }}>Torsearch</h1>
+        <button onClick={() => API?.invoke('open-settings')} style={{ padding: '8px 16px', borderRadius: 8, cursor: 'pointer', background: card, border: `1px solid ${border}`, color: text }}>Настройка</button>
       </div>
       <div style={{ display: 'flex', gap: 12, marginBottom: 24 }}>
         <input
