@@ -204,15 +204,19 @@ app.whenReady().then(() => {
     loginWin.webContents.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36')
     loginWin.loadURL(url)
     return new Promise((resolve) => {
-      loginWin.on('closed', () => resolve(false))
-      loginWin.webContents.on('did-navigate', (_e, newUrl) => {
+      const saveCookies = async () => {
+        try {
+          const cookies = await loginWin.webContents.session.cookies.get({ domain: 'tapochek.net' })
+          const cookieStr = cookies.map(c => `${c.name}=${c.value}`).join('; ')
+          if (cookieStr) setCookies('tapochek', cookieStr)
+        } catch {}
+      }
+      loginWin.on('closed', async () => { await saveCookies(); resolve(true) })
+      loginWin.webContents.on('did-navigate', async (_e, newUrl) => {
+        await saveCookies()
         if (newUrl.includes('tracker.php')) {
-          loginWin.webContents.session.cookies.get({ domain: 'tapochek.net' }).then(cookies => {
-            const cookieStr = cookies.map(c => `${c.name}=${c.value}`).join('; ')
-            setCookies('tapochek', cookieStr)
-            loginWin.close()
-            resolve(true)
-          })
+          resolve(true)
+          loginWin.close()
         }
       })
     })
