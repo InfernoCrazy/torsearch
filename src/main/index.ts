@@ -142,7 +142,7 @@ app.whenReady().then(() => {
       const fs = require('fs')
       const path = require('path')
       const os = require('os')
-      const resp = await axios.post(url, null, { headers: { 'User-Agent': 'Mozilla/5.0', 'Cookie': cookies, 'Referer': 'https://nnmclub.to/forum/' }, responseType: 'arraybuffer' })
+      const resp = await axios.get(url, { headers: { 'User-Agent': 'Mozilla/5.0', 'Cookie': cookies, 'Referer': 'https://nnmclub.to/forum/viewtopic.php?t=1' }, responseType: 'arraybuffer' })
       const buf = Buffer.from(resp.data)
       if (buf.length < 10 || buf[0] !== 0x64) { // 'd'
         await shell.openExternal(url)
