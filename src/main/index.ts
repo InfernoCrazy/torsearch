@@ -7,6 +7,7 @@ import { searchRutor } from '../parsers/rutor'
 import { searchNnmClub } from '../parsers/nnmclub'
 import { searchRuTracker } from '../parsers/rutracker'
 import { searchLostFilm } from '../parsers/lostfilm'
+import { searchTapochek } from '../parsers/tapochek'
 
 process.on('uncaughtException', (err) => {
   require('fs').appendFileSync('F:\\!Test AI\\Torsearch\\launch.log', `uncaughtException: ${err}\n`)
@@ -109,7 +110,7 @@ app.whenReady().then(() => {
   ipcMain.handle('search', async (e, query: string) => {
     const fs = require('fs')
     fs.appendFileSync('F:\\!Test AI\\Torsearch\\search.log', `query: ${query}\n`)
-    const trackers = [searchRutor, searchNnmClub, searchRuTracker, searchLostFilm]
+    const trackers = [searchRutor, searchNnmClub, searchRuTracker, searchLostFilm, searchTapochek]
     const total = trackers.length
     let done = 0
     const results = []
@@ -164,7 +165,8 @@ app.whenReady().then(() => {
       Rutor: 'https://rutor.info/',
       'NNM-Club': 'https://nnmclub.to/forum/',
       RuTracker: 'https://rutracker.org/forum/',
-      LostFilm: 'https://www.lostfilm.tv/'
+      LostFilm: 'https://www.lostfilm.tv/',
+      Tapochek: 'https://tapochek.net/'
     }
     const url = urls[tracker]
     if (!url) return 'red'
@@ -187,7 +189,7 @@ app.whenReady().then(() => {
     return true
   })
   ipcMain.handle('login-tracker', async (_e, tracker: string) => {
-    const urls = { nnmclub: 'https://nnmclub.to/forum/login.php', rutracker: 'https://rutracker.org/forum/login.php' }
+    const urls = { nnmclub: 'https://nnmclub.to/forum/login.php', rutracker: 'https://rutracker.org/forum/login.php', tapochek: 'https://tapochek.net/login.php' }
     const url = urls[tracker]
     if (!url) return false
     shell.openExternal(url)

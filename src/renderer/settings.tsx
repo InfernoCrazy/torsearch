@@ -90,6 +90,7 @@ function Settings() {
           <select value={authTracker} onChange={e => setAuthTracker(e.target.value)} style={{ marginRight: 8 }}>
             <option value="nnmclub">NNM-Club</option>
             <option value="rutracker">RuTracker</option>
+            <option value="tapochek">Tapochek</option>
           </select>
           <button onClick={() => api?.invoke('login-tracker', authTracker)}>Войти</button>
         </>

@@ -109,7 +109,7 @@ function App() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <h1 style={{ margin: 0, fontSize: 24, fontWeight: 600 }}>Torsearch</h1>
         <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-          {['Rutor', 'NNM-Club', 'RuTracker', 'LostFilm'].map(t => (
+          {['Rutor', 'NNM-Club', 'RuTracker', 'LostFilm', 'Tapochek'].map(t => (
             <span key={t} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12 }}>
               <span style={{ width: 10, height: 10, borderRadius: '50%', background: statuses[t] === 'green' ? '#22c55e' : statuses[t] === 'yellow' ? '#eab308' : '#ef4444', display: 'inline-block' }} />
               {t}
