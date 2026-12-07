@@ -10,6 +10,13 @@ function App() {
   const [results, setResults] = useState<TorrentResult[]>([])
   const [loading, setLoading] = useState(false)
   const [theme, setTheme] = useState<'light' | 'dark' | 'system'>(() => (localStorage.getItem('theme') as any) || 'dark')
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === 'theme') setTheme((e.newValue as any) || 'dark')
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [])
   const isDark = theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
   const bg = isDark ? '#0f1115' : '#f5f7fa'
   const text = isDark ? '#e6e8eb' : '#1a1a1a'
@@ -92,20 +99,7 @@ function App() {
             {t}
           </span>
         ))}
-        <select value={autoUpdate} onChange={e => setAutoUpdate(Number(e.target.value))} style={{ padding: 6, borderRadius: 6, background: card, border: `1px solid ${border}`, color: text }}>
-          <option value={0}>Авто: выкл</option>
-          <option value={5}>5 сек</option>
-          <option value={10}>10 сек</option>
-          <option value={30}>30 сек</option>
-          <option value={60}>1 мин</option>
-          <option value={300}>5 мин</option>
-        </select>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12 }}>
-          <input type="checkbox" checked={notifyOnChange} onChange={e => setNotifyOnChange(e.target.checked)} />
-          Сигнал при изменении
-        </label>
         <button onClick={() => API?.invoke('open-settings')} style={{ padding: '6px 12px', borderRadius: 6, cursor: 'pointer', background: card, border: `1px solid ${border}`, color: text }}>Настройка</button>
-        <button onClick={playSound} style={{ padding: '6px 12px', borderRadius: 6, cursor: 'pointer', background: card, border: `1px solid ${border}`, color: text }}>Тест сигнала</button>
       </div>
       {checking && (
         <div style={{ marginBottom: 12 }}>
@@ -116,14 +110,6 @@ function App() {
       )}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <h1 style={{ margin: 0, fontSize: 24, fontWeight: 600 }}>Torsearch</h1>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <button onClick={() => setShowAuth(true)} style={{ padding: '8px 16px', borderRadius: 8, cursor: 'pointer', background: card, border: `1px solid ${border}`, color: text }}>Авторизация</button>
-          <select value={theme} onChange={e => setTheme(e.target.value as any)} style={{ padding: 8, borderRadius: 8, background: card, border: `1px solid ${border}`, color: text }}>
-            <option value="light">Светлая</option>
-            <option value="dark">Тёмная</option>
-            <option value="system">Система</option>
-          </select>
-        </div>
       </div>
       <div style={{ display: 'flex', gap: 12, marginBottom: 24 }}>
         <input
