@@ -25,11 +25,13 @@ export async function searchNnmClub(query: string): Promise<TorrentResult[]> {
     let size = ''
     row.find('td').each((_, td) => {
       const txt = $(td).text().trim()
-      if (/\d+(\.\d+)?\s*(GB|MB|KB)/i.test(txt)) size = txt.replace(/\s+/g, ' ').trim()
+      const m = txt.match(/\d+(\.\d+)?\s*(GB|MB|KB)/i)
+      if (m) size = m[0]
     })
     const seeds = parseInt(row.find('.seedmed, .seed, td[title="Seeders"]').text().trim(), 10) || 0
     const peers = parseInt(row.find('.leechmed, .leech, td[title="Leechers"]').text().trim(), 10) || 0
-    const date = row.find('td').last().text().replace(/\s+/g, ' ').trim()
+    const dateMatch = row.find('td').last().text().match(/\d{2}-\d{2}-\d{4}\s*\d{2}:\d{2}/)
+    const date = dateMatch ? dateMatch[0] : ''
     results.push({ tracker: 'NNM-Club', title, size, seeds, peers, date, pageUrl, torrentUrl })
   })
   return results
