@@ -7,8 +7,6 @@ const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 export async function searchLostFilm(query: string): Promise<TorrentResult[]> {
   const url = `https://www.lostfilm.tv/search?q=${encodeURIComponent(query)}`
   const { data } = await axios.get(url, { headers: { 'User-Agent': UA }, timeout: 20000 })
-  const fs = require('fs')
-  fs.writeFileSync('F:\\!Test AI\\Torsearch\\lostfilm.html', data)
   const $ = cheerio.load(data)
   const results: TorrentResult[] = []
   $('div.row-search').each((_, el) => {

@@ -171,7 +171,7 @@ app.whenReady().then(() => {
     const url = urls[tracker]
     if (!url) return 'red'
     try {
-      const resp = await axios.get(url, { timeout: 5000, validateStatus: () => true })
+      const resp = await axios.get(url, { timeout: 10000, validateStatus: () => true })
       if (resp.status >= 200 && resp.status < 400) return 'green'
       if (resp.status >= 400 && resp.status < 500) return 'yellow'
       return 'red'
