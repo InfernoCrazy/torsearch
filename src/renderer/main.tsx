@@ -9,6 +9,8 @@ function App() {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<TorrentResult[]>([])
   const [loading, setLoading] = useState(false)
+  const [progress, setProgress] = useState(0)
+  const [progressTotal, setProgressTotal] = useState(0)
   const [theme, setTheme] = useState<'light' | 'dark' | 'system'>(() => (localStorage.getItem('theme') as any) || 'dark')
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
