@@ -42,8 +42,8 @@ function Settings() {
   )
 
   return (
-    <div style={{ padding: 24, fontFamily: 'Inter, system-ui, sans-serif', background: bg, color: text, minHeight: '100vh', overflow: 'hidden', boxSizing: 'border-box' }}>
-      <h2 style={{ marginTop: 0 }}>Настройки</h2>
+    <div style={{ padding: '24px 24px 12px', fontFamily: 'Inter, system-ui, sans-serif', background: bg, color: text, minHeight: '100vh', overflow: 'hidden', boxSizing: 'border-box' }}>
+      <h2 style={{ marginTop: 0, marginBottom: 12 }}>Настройки</h2>
 
       {section('Внешний вид', (
         <div>
