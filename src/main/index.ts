@@ -188,6 +188,7 @@ app.whenReady().then(() => {
     setCookies(tracker, cookies)
     return true
   })
+  ipcMain.handle('open-settings', () => {
     createSettingsWindow()
     return true
   })
