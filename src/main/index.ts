@@ -20,7 +20,7 @@ function createSettingsWindow() {
   }
   settingsWindow = new BrowserWindow({
     width: 460,
-    height: 652,
+    height: 664,
     resizable: false,
     maximizable: false,
     minimizable: false,
