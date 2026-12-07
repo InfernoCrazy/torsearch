@@ -2,7 +2,7 @@ import { app, BrowserWindow, ipcMain, shell } from 'electron'
 import path from 'path'
 import fs from 'fs'
 import axios from 'axios'
-const { getCookies, setCookies } = require('./auth.cjs')
+import { getCookies, setCookies } from './auth'
 import { searchRutor } from '../parsers/rutor'
 import { searchNnmClub } from '../parsers/nnmclub'
 import { searchRuTracker } from '../parsers/rutracker'
