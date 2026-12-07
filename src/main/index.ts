@@ -19,8 +19,11 @@ function createSettingsWindow() {
     return settingsWindow
   }
   settingsWindow = new BrowserWindow({
-    width: 500,
-    height: 600,
+    width: 460,
+    height: 760,
+    resizable: false,
+    maximizable: false,
+    minimizable: false,
     webPreferences: {
       nodeIntegration: true,
       contextIsolation: false
