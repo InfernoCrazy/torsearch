@@ -24,7 +24,7 @@ function Settings() {
   const playSound = () => {
     const ctx = new (window as any).AudioContext()
     const gain = ctx.createGain()
-    gain.gain.setValueAtTime(Math.min(1, volume / 50), ctx.currentTime)
+    gain.gain.setValueAtTime(Math.min(1, volume / 150), ctx.currentTime)
     gain.connect(ctx.destination)
     for (let i = 0; i < 3; i++) {
       const osc = ctx.createOscillator()
