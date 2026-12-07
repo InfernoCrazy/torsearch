@@ -32,10 +32,14 @@ function App() {
   const [checking, setChecking] = useState(false)
   const prevStatuses = useRef<Record<string, string>>({})
   const playSound = () => {
+    const volume = Number(localStorage.getItem('volume') || 50)
     const ctx = new (window as any).AudioContext()
+    const gain = ctx.createGain()
+    gain.gain.setValueAtTime(volume / 100, ctx.currentTime)
+    gain.connect(ctx.destination)
     for (let i = 0; i < 3; i++) {
       const osc = ctx.createOscillator()
-      osc.connect(ctx.destination)
+      osc.connect(gain)
       osc.start(ctx.currentTime + i * 0.3)
       osc.stop(ctx.currentTime + i * 0.3 + 0.1)
     }
