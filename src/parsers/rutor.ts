@@ -30,11 +30,8 @@ export async function searchRutor(query: string): Promise<TorrentResult[]> {
     })
     // seeds/peers: find td with S/L or arrow
     let seeds = 0, peers = 0
-    tds.each((i, td) => {
-      const txt = $(td).text().trim()
-      const m = txt.match(/S\s*(\d+)\s*L\s*(\d+)/i)
-      if (m) { seeds = parseInt(m[1], 10); peers = parseInt(m[2], 10) }
-    })
+    const nums = tds.text().match(/\d+/g)
+    if (nums && nums.length >= 2) { seeds = parseInt(nums[nums.length - 2], 10); peers = parseInt(nums[nums.length - 1], 10) }
     results.push({ tracker: 'Rutor', title, size, seeds, peers, date, pageUrl, torrentUrl })
   })
   return results
