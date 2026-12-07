@@ -92,7 +92,14 @@ function Settings() {
             <option value="rutracker">RuTracker</option>
             <option value="tapochek">Tapochek</option>
           </select>
-          <button onClick={() => api?.invoke('login-tracker', authTracker)}>Войти</button>
+          <button onClick={() => api?.invoke('login-tracker', authTracker)}>Войти (браузер)</button>
+          <div style={{ marginTop: 10 }}>
+            <textarea placeholder="Вставьте cookies сюда" style={{ width: '100%', height: 60 }} id="cookieInput" />
+            <button onClick={() => {
+              const v = (document.getElementById('cookieInput') as HTMLTextAreaElement).value
+              api?.invoke('set-cookies', authTracker, v)
+            }} style={{ marginTop: 6 }}>Сохранить cookies</button>
+          </div>
         </>
       ), 0)}
     </div>

@@ -184,7 +184,10 @@ app.whenReady().then(() => {
     exec(`start chrome "${url}"`)
     return url
   })
-  ipcMain.handle('open-settings', () => {
+  ipcMain.handle('set-cookies', (_e, tracker: string, cookies: string) => {
+    setCookies(tracker, cookies)
+    return true
+  })
     createSettingsWindow()
     return true
   })
