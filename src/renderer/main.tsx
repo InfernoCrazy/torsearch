@@ -28,6 +28,7 @@ function App() {
   const [autoUpdate, setAutoUpdate] = useState<number>(() => Number(localStorage.getItem('autoUpdate') || 0))
   const [notifyOnChange, setNotifyOnChange] = useState<boolean>(() => localStorage.getItem('notifyOnChange') === 'true')
   const [checking, setChecking] = useState(false)
+  const prevStatuses = useRef<Record<string, string>>({})
   const playSound = () => {
     const ctx = new (window as any).AudioContext()
     for (let i = 0; i < 3; i++) {
@@ -92,14 +93,6 @@ function App() {
     <>
       <style>{`@keyframes progress { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }`}</style>
       <div style={{ padding: 24, fontFamily: 'Inter, system-ui, sans-serif', background: bg, color: text, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-      <div style={{ display: 'flex', gap: 12, marginBottom: 16, alignItems: 'center', flexWrap: 'wrap' }}>
-        {['Rutor', 'NNM-Club', 'RuTracker', 'LostFilm'].map(t => (
-          <span key={t} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12 }}>
-            <span style={{ width: 10, height: 10, borderRadius: '50%', background: statuses[t] === 'green' ? '#22c55e' : statuses[t] === 'yellow' ? '#eab308' : '#ef4444', display: 'inline-block' }} />
-            {t}
-          </span>
-        ))}
-      </div>
       {checking && (
         <div style={{ marginBottom: 12 }}>
           <div style={{ background: border, borderRadius: 4, overflow: 'hidden', height: 4 }}>
@@ -109,6 +102,14 @@ function App() {
       )}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <h1 style={{ margin: 0, fontSize: 24, fontWeight: 600 }}>Torsearch</h1>
+        <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+          {['Rutor', 'NNM-Club', 'RuTracker', 'LostFilm'].map(t => (
+            <span key={t} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12 }}>
+              <span style={{ width: 10, height: 10, borderRadius: '50%', background: statuses[t] === 'green' ? '#22c55e' : statuses[t] === 'yellow' ? '#eab308' : '#ef4444', display: 'inline-block' }} />
+              {t}
+            </span>
+          ))}
+        </div>
         <button onClick={() => API?.invoke('open-settings')} style={{ padding: '8px 16px', borderRadius: 8, cursor: 'pointer', background: card, border: `1px solid ${border}`, color: text }}>Настройка</button>
       </div>
       <div style={{ display: 'flex', gap: 12, marginBottom: 24 }}>
