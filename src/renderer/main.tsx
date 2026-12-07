@@ -47,7 +47,7 @@ function App() {
   const checkAll = async (manual = false) => {
     try {
       if (manual) setChecking(true)
-    const trackers = ['Rutor', 'NNM-Club', 'RuTracker', 'LostFilm']
+    const trackers = ['Rutor', 'NNM-Club', 'RuTracker', 'LostFilm', 'Tapochek']
     const res: Record<string, string> = {}
     await Promise.all(trackers.map(async t => { res[t] = await API?.invoke('check-tracker', t) }))
     // notify if changed
