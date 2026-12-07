@@ -187,7 +187,8 @@ app.whenReady().then(() => {
     const urls = { nnmclub: 'https://nnmclub.to/forum/login.php', rutracker: 'https://rutracker.org/forum/login.php' }
     const url = urls[tracker]
     if (!url) return false
-    const loginWin = new BrowserWindow({ width: 800, height: 600 })
+    const loginWin = new BrowserWindow({ width: 800, height: 600, webPreferences: { javascript: true, nodeIntegration: false, contextIsolation: true } })
+    loginWin.webContents.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36')
     loginWin.loadURL(url)
     return new Promise((resolve) => {
       loginWin.on('closed', () => resolve(false))
